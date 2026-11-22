@@ -16,5 +16,13 @@
       "tests/suite"
     ],
     "filter": ""
+  },
+  "whats_new": {
+    "file": "WHATS-NEW.md",
+    "heading": "## {version}"
+  },
+  "install_test": {
+    "home": "ZULU_SETUP_HOME",
+    "port": "ZULU_SETUP_PORT"
   }
 }
