@@ -1,23 +1,12 @@
 #!/usr/bin/env python3
-"""Zulu Clock local server: serves this folder and makes every outside call the clock needs.
+"""Zulu Clock's local server: serves the page and makes its outside calls.
 
-The page never calls an outside site itself. It asks this server at /source/<name>?<query>, and
-the server makes the real call to that source's fixed address (browsers can't read Google News,
-WHO or NWS directly anyway). Each call's outcome is kept, so /status can say, per source, how its
-latest calls went. The clock prints only what /status says.
-
-It also hands the clock cmd fs's missions at /missions, read through cmd fs's own
-mmGetMissions endpoint, never from the sheet. MISSIONS_CALL names a router that takes
-POST <MISSIONS_CALL>/call/<endpoint>: by default cmd fs's router on its home port (cmd-fs
-tools/router.js); its read-only preview, tools/preview.js, speaks it too.
-When nothing listens there, /status says cmd fs is offline.
-
-No other app's port is typed here. Presser's and cmd fs's home ports come from `port home <repo>`
-(the ports repo's list, ports.json). If that lookup fails the source is `failing` in /status, with the reason.
-
-A clock page says hello at /__clock/hello every couple of seconds. The answer carries this run's boot id, so a page
-that sees the id change knows the server restarted and reloads itself; it also carries the launch mode, if one was given.
-/__clock/seen tells the launcher whether any page has said hello since this start, so it opens a tab only when none is there.
+- The page asks /source/<name>; only fixed addresses are called (browsers can't read some directly).
+- Source status words on the clock come only from /status. Some calls failed: `partial`. All failed: `offline` if
+  the last was refused (nothing listening), else `failing`.
+- /missions asks cmd fs, never the sheet. MISSIONS_CALL replaces its home-port address.
+- Never type another app's port here: `port home <repo>` gives it, and a failed lookup shows in /status.
+- A new boot id reloads open pages. The launcher opens a tab only if no page has said hello.
 
 Usage: python3 server.py PORT DIRECTORY [green|pink|blue]
 """
