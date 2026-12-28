@@ -6,6 +6,8 @@ Zulu Clock is a full-screen page that shows Zulu and local time, zone rows, the 
 
 Opening the clock: `launch.sh` gets the port from `port home zulu-clock` and starts `server.py`. Then `tools/open_clock.sh` asks `GET /__clock/seen` and opens a tab only if no clock page has checked in. The page says hello at `GET /__clock/hello` every 2 s (`heartbeatStep`) and reloads when the server's boot id changes.
 
+A change to `server.py` reaches a running clock at the next click on the Dock icon (docks sees the file is newer than the server and restarts it) or the next `./launch.sh`; the open page then reloads itself.
+
 A refresh: a loader such as `loadAllWx` or `loadHeadlines` calls `fetchT` on `/source/<name>`. `server.py` (`Handler.do_GET`, `call`) fetches that source's fixed address, caches the answer and records how the call went. The page then reads `GET /status` and prints each source's state (`renderStatus`). Press and Missions follow the same path through `/source/presser` and `GET /missions`.
 
 Details: Layout, Data flow and Endpoints below.
@@ -75,6 +77,7 @@ zulu-clock/
 - **Headlines.** Google News World, US and CA through `/source/` (`loadHeadlines`), 10 each. In pink mode `loadHeadlines` also asks `news-xmas` (a Google News search for Christmas, 30 kept) and `rebuildTicker` puts one after each news headline (`withChristmas`): 60 in all. The other modes never call it; the first switch to pink loads it (`nextMode`). With it down the ticker shows the news alone, and `/status` names it. Tests: `tests/archive/test_pink_christmas_headlines.py`.
 - **Fit to the window.** `fitPage` starts from `--fit` 1 and, while the ticker ends below the window (a zoomed-in browser leaves fewer CSS pixels), shrinks `--fit`, a CSS `zoom` on `.shell` whose height grows to match (never below 0.3). It runs on load, on resize and when the clock block, zone row, weather, Press or Missions change size. The ticker's width comes from its own box (`tickerWrap.clientWidth`), not the window's. Tests: `tests/archive/test_zoomed_page_fits_screen.py`.
 - **SA panel.** USGS, NWS, NHC, NASA EONET, NIFC, WHO and NOAA SWPC through `/source/` (`saFetch*`, listed by `saBuild`).
+  - No earthquake showing? `saFetchSeismic` shows only the largest one in the California box, and only from magnitude 3.5; the USGS feed holds the past day. `/status` says whether the `usgs` call failed.
   - The panel shows only what the sources report on the latest refresh; nothing is kept after a source drops an alert.
   - A double-click on the alert card (`saDismissCurrent`) hides it until the page is reloaded; the hidden list (`saDismissed`) is in the page's memory only, so nothing is stored. Tests: `tests/archive/test_sa_live_and_dismiss.py`.
   - A source that fails is told apart from one that answered with no alerts (`saFailed`); when more than half fail (`saIsDegraded`) the panel retries on `launchWithRetry`'s schedule.
