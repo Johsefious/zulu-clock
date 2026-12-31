@@ -1,7 +1,7 @@
 # Zulu Clock: working rules
 
 ## Start here
-Read `docs/code-map.md` first, then `docs/handoff.md` and follow its instructions.
+Search `docs/code-map.md` first (read it whole only when the job covers the whole repo), then read `docs/handoff.md` and follow its instructions.
 
 ## Commands
 - Start the clock: `./launch.sh`
